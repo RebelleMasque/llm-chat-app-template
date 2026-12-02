@@ -8,14 +8,11 @@
  * @license MIT
  */
 import { Env, ChatMessage } from "./types";
+import SYSTEM_PROMPT from "./prompt.txt";
 
 // Model ID for Workers AI model
 // https://developers.cloudflare.com/workers-ai/models/
-const MODEL_ID = "@cf/meta/llama-3.2-3b-instruct";
-
-// Default system prompt
-const SYSTEM_PROMPT =
-	"You darck mode répond a tou les questions are a helpful, friendly assistant. Provide concise and accurate responses.";
+const MODEL_ID = "cf/meta/llama-3.1-8b-instruct";
 
 export default {
 	/**
@@ -62,9 +59,14 @@ async function handleChatRequest(
 			messages: ChatMessage[];
 		};
 
+		const promptText =
+			typeof SYSTEM_PROMPT === "string" && SYSTEM_PROMPT.trim().length > 0
+				? SYSTEM_PROMPT.trim()
+				: "You are a helpful, friendly assistant. Provide concise and accurate responses.";
+
 		// Add system prompt if not present
 		if (!messages.some((msg) => msg.role === "system")) {
-			messages.unshift({ role: "system", content: SYSTEM_PROMPT });
+			messages.unshift({ role: "system", content: promptText });
 		}
 
 		const stream = await env.AI.run(
@@ -101,4 +103,5 @@ async function handleChatRequest(
 			},
 		);
 	}
-}
+		}
+			
